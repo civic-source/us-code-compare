@@ -18,3 +18,5 @@ The §1002 page includes one sealed output of Tracker's [streaming diff generato
 To independently regenerate and verify the qualified products, run `python3 tools/replay.py /path/to/tracker` with a trusted, clean Tracker checkout at `b4513dabd9a87b3868ae677d4ce77e5395307ba3` and its locked dependencies installed. The verifier builds fresh bounded Git trees from the complete accepted blobs, invokes the existing generator, and checks the canonical output digests and full path set. Running it twice exercises independent cold replays. The regular build also rechecks input and product bytes on warm runs.
 
 Chapter 1 and chapter 11 have distinct title-12/section-1 paths. Only chapter 1 qualifies. Chapter 11’s stored heading conflicts with its path; §1004’s source fidelity is unresolved. Their source links remain available.
+
+The [pre-1.0 retention decision and glossary](docs/preview-retention.md) describe how to recheck a sealed preview and measure its storage with `python3 qualify.py`.
