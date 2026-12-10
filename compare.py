@@ -57,7 +57,7 @@ def page(title, content):
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{escape(title)} · U.S. Code Compare</title>'
             '<style>body{max-width:52rem;margin:auto;padding:1.25rem;font:1.1rem/1.55 system-ui}'
-            'code,a{overflow-wrap:anywhere}li{margin-block:.6rem}</style>'
+            'code,a,details{overflow-wrap:anywhere}li{margin-block:.6rem}</style>'
             f'<main><h1>{escape(title)}</h1>{content}</main></html>').encode()
 
 
