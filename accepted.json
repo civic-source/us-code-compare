@@ -1,0 +1,48 @@
+[
+  {
+    "blobs": {
+      "statutes/title-12/chapter-1/section-1.md": "10ee62f0a5249d46cde4676a47345f8edc6264f0",
+      "statutes/title-12/chapter-11/section-1.md": "435822176bfe5f15ba8377b48df65e32647d2b89",
+      "statutes/title-18/chapter-47/section-1002.md": "8b1e45d98acf1ae5c27a98b4752a355741a59b4e",
+      "statutes/title-18/chapter-47/section-1004.md": "8915f1f0ee2dd0eac8b5698ae467d4d59e5af331"
+    },
+    "receipt": {
+      "acceptedDataCommitSha": "9053858fbfbd9a7bb7dd505f24620aab7614fe88",
+      "acceptedDataTag": "pl-119-73",
+      "manifestDigest": "1d3e648978b36a507c16d6b67132770fe69b384c4f8f5c4cd62c668cb596fdf1",
+      "predecessorDataCommitSha": "9650ca79cbc95c53fe7b3a2c38ab22a40ccddb14",
+      "predecessorPublicationId": "pub-pl-119-73-9650ca79cbc9",
+      "promotedAt": "2026-11-23T14:01:29.634Z",
+      "publicationId": "pub-pl-119-73-9053858fbfbd",
+      "requiredScopesComplete": true,
+      "schemaVersion": "usct.publication-receipt/v1",
+      "trackerBuildCommitSha": "a6b9b9a2e5b15f4aa9427105d8da94d4afc45bcf",
+      "trackerSubmodulePinSha": "9053858fbfbd9a7bb7dd505f24620aab7614fe88",
+      "validationPassed": true
+    },
+    "receiptSource": "https://github.com/civic-source/us-code-tracker/blob/ddccc9eba2132d0e41e9f3b92452957ff7868d24/apps/web/public/publication-history.json"
+  },
+  {
+    "blobs": {
+      "statutes/title-12/chapter-1/section-1.md": "db32e56eacc3dd03990b8f04bf4d411bce807940",
+      "statutes/title-12/chapter-11/section-1.md": "8fe0c057eb3a005a5e8d696b569dd97b5bbbcb93",
+      "statutes/title-18/chapter-47/section-1002.md": "caf0bb3adf4aa9695eac54789b07a0a929071740",
+      "statutes/title-18/chapter-47/section-1004.md": "ceb5a439d28b6995860368e6aa2f375f7f708650"
+    },
+    "receipt": {
+      "acceptedDataCommitSha": "7297bf86fe00c0f850e1da9df5af5a03383fea70",
+      "acceptedDataTag": "pl-119-142",
+      "manifestDigest": "b850f996acf45e5bd7fffe2cbbe4ddd5a246b28b10136937f7ac6bf75fcdf7aa",
+      "predecessorDataCommitSha": "9053858fbfbd9a7bb7dd505f24620aab7614fe88",
+      "predecessorPublicationId": "pub-pl-119-73-9053858fbfbd",
+      "promotedAt": "2026-11-23T22:02:14.756Z",
+      "publicationId": "pub-pl-119-142-7297bf86fe00",
+      "requiredScopesComplete": true,
+      "schemaVersion": "usct.publication-receipt/v1",
+      "trackerBuildCommitSha": "216ec8aeeaa7621356b667c174eb075ef7196054",
+      "trackerSubmodulePinSha": "7297bf86fe00c0f850e1da9df5af5a03383fea70",
+      "validationPassed": true
+    },
+    "receiptSource": "https://github.com/civic-source/us-code-tracker/blob/ddccc9eba2132d0e41e9f3b92452957ff7868d24/apps/web/public/publication-history.json"
+  }
+]
