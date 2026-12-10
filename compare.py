@@ -7,6 +7,8 @@ import subprocess
 from html import escape
 from pathlib import Path
 
+import redline
+
 ROOT = Path(__file__).resolve().parent
 ACCEPTED = "534afc5787084bdf3d92504ce3b516e721237990ab3eca398fd6e62a2bf7bd80"
 TAGS = ("pl-119-73", "pl-119-142")
@@ -24,7 +26,7 @@ def catalog(revision, pair=TAGS):
     committed = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if revision != committed or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Compare revision differs from checkout")
-    for name in ("compare.py", "accepted.json"):
+    for name in ("compare.py", "redline.py", "accepted.json"):
         tracked = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
         if tracked != (ROOT / name).read_bytes():
             raise ValueError("Build input differs from the pinned Compare commit")
@@ -75,8 +77,8 @@ def build(revision):
             sources.append(f'<li><a href="{url}">Read {receipt["acceptedDataTag"].upper()} source</a>'
                            f'<br>Git blob <code>{blob}</code></li>')
         state = "The stored source file differs." if blobs[0] != blobs[1] else "The stored source files are identical."
-        files[route + "index.html"] = page(label, f'<p>{state} A verified text redline is unavailable. '
-            'File identity alone cannot establish a legal amendment.</p><ul>'+''.join(sources)
+        files[route + "index.html"] = page(label, f'<p>{state}</p>'
+            + redline.render(ROOT / 'evidence/1002', path, blobs, data['receipts']) + '<ul>'+''.join(sources)
             +'</ul><p><a href="../../../../">All available comparisons</a></p>')
     files["index.html"] = page("U.S. Code Compare", '<p>Compare the stored source files for four chapter-qualified '
         'provisions in PL 119-73 and PL 119-142. Other provisions and release pairs are unavailable.</p><ul>'
