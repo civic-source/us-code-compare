@@ -6,7 +6,8 @@ from pathlib import Path
 import redline
 
 ROOT = Path(__file__).parent
-EVIDENCE = ROOT / "evidence/1002"
+EVIDENCE = ROOT / "evidence"
+SECTION = EVIDENCE / redline.SOURCE[9:-3]
 ROWS = json.loads((ROOT / "accepted.json").read_bytes())
 BLOBS = [r["blobs"][redline.SOURCE] for r in ROWS]
 RECEIPTS = [r["receipt"] for r in ROWS]
@@ -16,7 +17,7 @@ class RedlineTests(unittest.TestCase):
     def test_product_reconstructs_later_file(self):
         lines = redline.checked(EVIDENCE, redline.SOURCE, BLOBS, RECEIPTS)
         def substantive(name):
-            return [s for s in (EVIDENCE / name).read_text().splitlines()
+            return [s for s in (SECTION / name).read_text().splitlines()
                     if not s.startswith(("current_through:", "generated_at:"))]
         earlier = substantive("earlier.md")
         before = [r["content"] for r in lines if r["type"] != "add"]
@@ -36,7 +37,19 @@ class RedlineTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)/"case"
                 shutil.copytree(EVIDENCE, root)
-                (root/name).unlink()
+                section = root / redline.SOURCE[9:-3]
+                (section/name).unlink()
                 self.assertIsNone(redline.checked(root, redline.SOURCE, BLOBS, RECEIPTS))
-                (root/name).write_bytes(b"corrupt")
+                (section/name).write_bytes(b"corrupt")
                 self.assertIsNone(redline.checked(root, redline.SOURCE, BLOBS, RECEIPTS))
+
+    def test_wrong_chapter_and_substituted_product(self):
+        blobs = [r['blobs'][redline.CHAPTER_ONE] for r in ROWS]
+        self.assertTrue(redline.checked(EVIDENCE, redline.CHAPTER_ONE, blobs, RECEIPTS))
+        self.assertIsNone(redline.checked(EVIDENCE, redline.CONFLICT, blobs, RECEIPTS))
+        self.assertIsNone(redline.checked(EVIDENCE, redline.CHAPTER_ONE, BLOBS, RECEIPTS))
+        with tempfile.TemporaryDirectory() as tmp:
+            clone = Path(tmp)/"evidence"
+            shutil.copytree(EVIDENCE, clone)
+            shutil.copyfile(SECTION/"product.json", clone/redline.CHAPTER_ONE[9:-3]/"product.json")
+            self.assertIsNone(redline.checked(clone, redline.CHAPTER_ONE, blobs, RECEIPTS))

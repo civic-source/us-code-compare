@@ -70,6 +70,8 @@ def build(revision):
         label = f'{title[6:]} U.S.C. § {section[8:]} (chapter {chapter[8:]})'
         pair = "--".join(r["publicationId"] for r in data["receipts"])
         route = f"{pair}/{title}/{chapter}/{section}/"
+        if path == redline.CONFLICT:
+            label = "Title 12, chapter 11 · stored section-1 file (heading § 1441a–1)"
         links.append(f'<li><a href="{route}">{label}</a></li>')
         sources = []
         for receipt, blob in zip(data["receipts"], blobs):
@@ -78,7 +80,7 @@ def build(revision):
                            f'<br>Git blob <code>{blob}</code></li>')
         state = "The stored source file differs." if blobs[0] != blobs[1] else "The stored source files are identical."
         files[route + "index.html"] = page(label, f'<p>{state}</p>'
-            + redline.render(ROOT / 'evidence/1002', path, blobs, data['receipts']) + '<ul>'+''.join(sources)
+            + redline.render(ROOT / 'evidence', path, blobs, data['receipts']) + '<ul>'+''.join(sources)
             +'</ul><p><a href="../../../../">All available comparisons</a></p>')
     files["index.html"] = page("U.S. Code Compare", '<p>Compare the stored source files for four chapter-qualified '
         'provisions in PL 119-73 and PL 119-142. Other provisions and release pairs are unavailable.</p><ul>'
