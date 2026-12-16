@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "usct.historical-source-evidence/v1",
+  "collectionId": "olrc-pilot-5264964aa90d521b91e8c9f4fbe6a5e252eae8e2b7a65f091bb408bf2706c0ad",
+  "publisher": "Office of the Law Revision Counsel",
+  "edition": "Online@119-142",
+  "releaseId": "pl-119-142",
+  "sectionIdentifier": "/us/usc/t18/s1001",
+  "archiveUrl": "https://uscode.house.gov/download/releasepoints/us/pl/119/142/xml_usc18@119-142.zip",
+  "archiveSha256": "14d9cf0ecaeb557246546fb837d2fa2e0871ae0d73e27ab8ea954d0f1de57836",
+  "memberName": "usc18.xml",
+  "memberSha256": "d7cee2875371e43ada68ec936bc43fe5e8be62b86fa8175cabd8c80c261232c2",
+  "witnessSha256": "ba5552bac38e20ab28e78d1ed56924dee75fd71f59d842fa3c40479634ff53fd",
+  "acquisition": "succeeded",
+  "freshness": "unknown",
+  "lastSuccessfulObservation": "2026-11-25T02:02:48.486531Z",
+  "lastAttemptedAt": "2026-11-25T02:02:48.486531Z",
+  "check": "complete_no_findings",
+  "checkScope": "text-lanes-and-list-placement-v1",
+  "coverage": {
+    "checked": 3,
+    "total": 1399,
+    "scope": "canonical Title 18 provisions in this edition"
+  },
+  "unqualified": [
+    "Tables",
+    "Footnotes",
+    "Title 18 provisions outside the checked collection"
+  ]
+}
