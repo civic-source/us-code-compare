@@ -11,7 +11,7 @@ import history_bundle
 
 
 class HistoryBundleTests(unittest.TestCase):
-    def test_comparison_files_unchanged_and_history_exact(self):
+    def test_site_preserves_comparison_bytes_and_loads_exact_history(self):
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "site"
@@ -30,17 +30,25 @@ class HistoryBundleTests(unittest.TestCase):
 
     def test_changed_missing_unexpected_and_link_inputs_fail(self):
         name = Path("retained-history/history/pl-119-73/18/111/index.html")
-        for change in ("manifest", "changed", "missing", "unexpected", "link"):
+        for change in ("manifest", "source", "changed", "missing", "unexpected", "link"):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 shutil.copytree(compare.ROOT / "retained-history", root / "retained-history")
                 pin = root / "retained-history.json"
                 shutil.copyfile(compare.ROOT / pin.name, pin)
+                source = root / "docs/retained-history-source.json"
+                source.parent.mkdir()
+                shutil.copyfile(compare.ROOT / "docs/retained-history-source.json", source)
+                self.assertEqual(len(history_bundle.read_bundle(root)), 19)
                 target = root / name
                 if change == "manifest":
                     pin.write_bytes(pin.read_bytes() + b" ")
+                elif change == "source":
+                    source.write_bytes(source.read_bytes() + b" ")
                 elif change == "changed":
-                    target.write_bytes(target.read_bytes().replace(b"historical", b"Historical", 1) + b" ")
+                    original = target.read_bytes()
+                    self.assertEqual(original[:1], b"<")
+                    target.write_bytes(b"[" + original[1:])
                 elif change == "missing":
                     target.unlink()
                 elif change == "unexpected":
@@ -49,7 +57,15 @@ class HistoryBundleTests(unittest.TestCase):
                     saved = root / "same-bytes.html"
                     target.rename(saved)
                     target.symlink_to(saved)
-                with self.assertRaises(ValueError):
+                intended = {
+                    "manifest": "digest differs",
+                    "source": "digest differs",
+                    "changed": "digest differs",
+                    "missing": "Incomplete retained-history",
+                    "unexpected": "Unexpected retained-history",
+                    "link": "Expected a regular retained-history file",
+                }
+                with self.assertRaisesRegex(ValueError, intended[change]):
                     history_bundle.read_bundle(root)
 
     def test_separate_budgets_and_reserved_namespace(self):
