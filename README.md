@@ -20,3 +20,16 @@ To independently regenerate and verify the qualified products, run `python3 tool
 Chapter 1 and chapter 11 have distinct title-12/section-1 paths. Only chapter 1 qualifies. Chapter 11’s stored heading conflicts with its path; §1004’s source fidelity is unresolved. Their source links remain available.
 
 The [pre-1.0 retention decision and glossary](docs/preview-retention.md) describe how to recheck a sealed preview and measure its storage with `python3 qualify.py`.
+
+## Retained history
+
+The build also carries a separate, finite set of 12 immutable historical pages,
+six edition aliases and one evidence response under `history/`. These are
+previously retained snapshots, not current law or general historical coverage.
+The [source transfer record](docs/retained-history-source.json) records the
+Tracker revision, edition, source identities and previously reviewed body digests.
+See [the sealed file inventory](retained-history.json) for the exact served bytes.
+The history bundle has a separate 300,000-byte limit and cannot use the
+comparison catalog's paths or budget. The build does not regenerate historical
+law from current-law inputs. Verify the Compare destinations after deployment
+before moving any existing Tracker entry points.

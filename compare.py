@@ -7,6 +7,7 @@ import subprocess
 from html import escape
 from pathlib import Path
 
+import history_bundle
 import redline
 
 ROOT = Path(__file__).resolve().parent
@@ -26,7 +27,7 @@ def catalog(revision, pair=TAGS):
     committed = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if revision != committed or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Compare revision differs from checkout")
-    for name in ("compare.py", "redline.py", "accepted.json"):
+    for name in ("compare.py", "redline.py", "accepted.json", "history_bundle.py"):
         tracked = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
         if tracked != (ROOT / name).read_bytes():
             raise ValueError("Build input differs from the pinned Compare commit")
@@ -91,14 +92,21 @@ def build(revision):
     return files
 
 
+def site_files(revision):
+    comparison = build(revision)
+    if len(comparison) > 16 or sum(map(len, comparison.values())) > 65536:
+        raise ValueError("Catalog exceeds the qualified build limit")
+    if any(name == "history" or name.startswith("history/") for name in comparison):
+        raise ValueError("Comparison output overlaps the reserved history paths")
+    return comparison | history_bundle.read_bundle(ROOT)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--revision", required=True)
     args = parser.parse_args()
-    files = build(args.revision)
-    if len(files) > 16 or sum(map(len, files.values())) > 65536:
-        raise ValueError("Catalog exceeds the qualified build limit")
+    files = site_files(args.revision)
     if args.output.exists():
         if args.output.is_symlink() or any(p.is_symlink() for p in args.output.rglob("*")):
             raise ValueError("Unexpected link in cached output")
