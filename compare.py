@@ -62,7 +62,25 @@ def page(title, content):
             f'<main><h1>{escape(title)}</h1>{content}</main></html>').encode()
 
 
-def build(revision):
+def retained_history_links(history):
+    # Only link edition aliases present in the digest-verified history bundle.
+    aliases = []
+    for name in history:
+        match = re.fullmatch(r"history/(pl-119-(?:73|142))/([0-9]+)/([0-9]+)/index\.html", name)
+        if match:
+            edition, title, section = match.groups()
+            aliases.append((TAGS.index(edition), int(title), int(section), name[:-len("index.html")]))
+    if not aliases:
+        return ""
+    links = "".join(f'<li><a href="{escape(route, quote=True)}">{title} U.S.C. § {section} · '
+                    f'{TAGS[edition].upper().replace("PL-", "PL ")}</a></li>'
+                    for edition, title, section, route in sorted(aliases))
+    return ('<h2>Retained U.S. Code snapshots</h2>'
+            '<p>Selected provisions from two publisher editions. These snapshots are not current law.</p>'
+            f'<ul>{links}</ul>')
+
+
+def build(revision, history=()):
     data = catalog(revision)
     files = {"pair.json": encode(data)}
     links = []
@@ -85,7 +103,8 @@ def build(revision):
             +'</ul><p><a href="../../../../">All available comparisons</a></p>')
     files["index.html"] = page("U.S. Code Compare", '<p>Compare the stored source files for four chapter-qualified '
         'provisions in PL 119-73 and PL 119-142. Other provisions and release pairs are unavailable.</p><ul>'
-        + ''.join(links) + '</ul><a href="pair.json">Download the source identities and release receipts</a>')
+        + ''.join(links) + '</ul><a href="pair.json">Download the source identities and release receipts</a>'
+        + retained_history_links(history))
     files["404.html"] = page("Comparison unavailable", '<p>This release pair or provision is outside the verified catalog.</p>'
         '<a href="/us-code-compare/">Browse available comparisons</a>')
     files["checksums.json"] = encode({p: digest(v) for p, v in files.items()})
@@ -93,12 +112,13 @@ def build(revision):
 
 
 def site_files(revision):
-    comparison = build(revision)
+    history = history_bundle.read_bundle(ROOT)
+    comparison = build(revision, history)
     if len(comparison) > 16 or sum(map(len, comparison.values())) > 65536:
         raise ValueError("Catalog exceeds the qualified build limit")
     if any(name == "history" or name.startswith("history/") for name in comparison):
         raise ValueError("Comparison output overlaps the reserved history paths")
-    return comparison | history_bundle.read_bundle(ROOT)
+    return comparison | history
 
 
 def main():
