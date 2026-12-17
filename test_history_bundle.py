@@ -1,3 +1,6 @@
+import hashlib
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -20,7 +23,22 @@ class HistoryBundleTests(unittest.TestCase):
             files = {p.relative_to(out).as_posix(): p.read_bytes()
                      for p in out.rglob("*") if p.is_file()}
             comparison = compare.build(revision)
-            self.assertEqual({p: files[p] for p in comparison}, comparison)
+            changed = {"index.html", "checksums.json"}
+            self.assertEqual({p: files[p] for p in comparison.keys() - changed},
+                             {p: comparison[p] for p in comparison.keys() - changed})
+            home = files["index.html"].decode()
+            aliases = re.findall(r'href="(history/[^"]+)"', home)
+            self.assertEqual(set(aliases), {
+                f"history/{edition}/18/{section}/"
+                for edition in ("pl-119-73", "pl-119-142")
+                for section in ("1001", "111", "1114")
+            })
+            self.assertEqual(len(aliases), 6)
+            self.assertIn("These snapshots are not current law", home)
+            for alias in aliases:
+                self.assertIn(alias + "index.html", files)
+            checksums = json.loads(files["checksums.json"])
+            self.assertEqual(checksums["index.html"], hashlib.sha256(files["index.html"]).hexdigest())
             self.assertEqual({p: value for p, value in files.items() if p.startswith("history/")},
                              history_bundle.read_bundle(compare.ROOT))
             self.assertEqual(len(files), len(comparison) + 19)
