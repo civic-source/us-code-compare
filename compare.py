@@ -125,8 +125,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--private-inspector", action="store_true",
+                        help="Write only the nonpublishing Inspector fixture")
     args = parser.parse_args()
-    files = site_files(args.revision)
+    if args.private_inspector:
+        if not re.fullmatch(r"private-inspector-[A-Za-z0-9-]{1,48}", args.output.name):
+            parser.error("Private Inspector requires a dedicated private-inspector-* output")
+        files = inspector_fixture_files(args.revision)
+    else:
+        files = site_files(args.revision)
     if args.output.exists():
         if args.output.is_symlink() or any(p.is_symlink() for p in args.output.rglob("*")):
             raise ValueError("Unexpected link in cached output")
@@ -139,6 +146,16 @@ def main():
         dest = args.output / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
+
+
+def inspector_fixture_files(revision):
+    data = catalog(revision)
+    for name in ("private_inspector.py", "evidence/inspector/18-111-pl-119-142.json"):
+        tracked = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
+        if tracked != (ROOT / name).read_bytes():
+            raise ValueError("Private Inspector input differs from the reviewed Compare commit")
+    from private_inspector import build_private_fixture
+    return build_private_fixture(ROOT, data, history_bundle.read_bundle(ROOT))
 
 
 if __name__ == "__main__":
